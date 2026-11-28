@@ -4,9 +4,9 @@ How to type formulas, ions, equations and dimensional analysis so the site
 formats them for you. Type plain keyboard text. Don't use the editor's
 subscript or superscript buttons.
 
-This covers two filters: `filter_chemformula` (sections 1–7 and 9) and
+This covers two filters: `filter_chemformula` (sections 1–8 and 10) and
 [`filter_dimanalysis`](https://github.com/misko92/moodle-filter_dimanalysis)
-(section 8).
+(section 9).
 
 ## The short version
 
@@ -18,7 +18,8 @@ This covers two filters: `filter_chemformula` (sections 1–7 and 9) and
 6. Keep each dimensional analysis expression on one line. Don't press Enter partway through.
 7. Thermodynamic symbols and constants: `ΔH°f`, `ΔG°rxn`, `Ka`, `pKa`, `Ksp`. The subscript is added for you.
 8. If something converts that shouldn't, wrap it in backticks: `` `PS5` ``.
-9. Watch the editor highlight as you type. **Amber** means it will format as chemistry. **Blue** means it will format as dimensional analysis.
+9. Any other power gets a caret (`[A]^2`, `M^-1 s^-1`, `cm^3`, `2^6`) and any other subscript an underscore (`[A]_0`, `k_2`). `Ea` and `t1/2` are automatic.
+10. Watch the editor highlight as you type. **Amber** means it will format as chemistry. **Blue** means it will format as dimensional analysis.
 
 ## 1. Chemical formulas
 
@@ -103,8 +104,7 @@ On the site, the mass and atomic numbers are stacked one above the other.
 | `10^-3` | 10<sup>-3</sup> | A bare power of ten. |
 | `6.02 E23` | 6.02 E23 | ❌ No space before the E. |
 
-Unit powers like `cm^3` and `m/s^2` are **not** converted. Type `cm³` with
-the character, or use the editor's superscript button for units.
+Unit powers and every other power are typed with a caret too: see section 8.
 
 ## 7. Thermodynamic symbols and equilibrium constants
 
@@ -123,7 +123,29 @@ Use the Greek capital delta, Δ. The look-alike ∆ that Word and some keyboards
 produce works too and is shown as Δ. A plain `ΔH`, `ΔT` or `ΔEN` has no label
 and stays as typed.
 
-## 8. Dimensional analysis
+## 8. Rate laws, units and other powers
+
+**A caret always means "superscript starts here", and an underscore means
+"subscript".** Anything the chemistry rules above don't use is still
+formatted.
+
+| You type | Students see | Notes |
+|---|---|---|
+| `Rate = k[A]^2[B]` | Rate = k[A]<sup>2</sup>[B] | Orders in a rate law |
+| `k[NO2]^2` | k[NO<sub>2</sub>]<sup>2</sup> | Formulas inside brackets still format |
+| `M^-1 s^-1`  `(mol L^-1)^-2 min^-1` | M<sup>-1</sup> s<sup>-1</sup>  (mol L<sup>-1</sup>)<sup>-2</sup> min<sup>-1</sup> | Unit powers |
+| `cm^3`  `m/s^2` | cm<sup>3</sup>  m/s<sup>2</sup> | |
+| `2^6`  `(1/2)^3`  `x^2`  `[A]^m` | 2<sup>6</sup>  (1/2)<sup>3</sup>  x<sup>2</sup>  [A]<sup>m</sup> | Plain powers; a one-letter exponent works too |
+| `R^+`  `X^-`  `[A^-]` | R<sup>+</sup>  X<sup>-</sup>  [A<sup>-</sup>] | Charges on placeholder letters |
+| `Ea`  `Ea/R` | E<sub>a</sub>  E<sub>a</sub>/R | Activation energy: automatic, whole word |
+| `t1/2` | t<sub>1/2</sub> | Half-life: automatic |
+| `[A]_0`  `[A]_t`  `[NO2]_0` | [A]<sub>0</sub>  [A]<sub>t</sub>  [NO<sub>2</sub>]<sub>0</sub> | Underscore after a bracket |
+| `k_2`  `K_eq`  `k_obs` | k<sub>2</sub>  K<sub>eq</sub>  k<sub>obs</sub> | Underscore after a 1–2 letter symbol; the subscript is up to 3 digits or letters, or `1/2` |
+| `my_file` | my_file | ❌ Longer words are left alone |
+| `{T_K}`  `10^-{pH}` | {T_K}  10^-{pH} | Question variables in `{ }` are never touched |
+| `e^+`  `2.10^3` | e^+  2.10^3 | ❌ A wrong particle charge and version-like numbers stay as typed |
+
+## 9. Dimensional analysis
 
 A chain of conversion factors is laid out as stacked fractions, with
 cancelled units struck through.
@@ -183,7 +205,7 @@ The site draws the working. It never checks the arithmetic.
 | `[da] 8.0 g NaOH x (1 mol / 40.00 g) [/da]` | Forces formatting for something the site misses, such as a single factor wrapped in parentheses. |
 | `[da nocancel] 5 L x (1 mol / 22.4 L) [/da]` | Formats without striking through units. Useful when students should do the cancelling themselves. |
 
-## 9. Stopping text from being converted
+## 10. Stopping text from being converted
 
 Some ordinary text looks like chemistry and gets formatted by mistake, for
 example `K-12`, `N95`, `PS5`, `H1N1`, `B-52` and `F-16`.
@@ -197,7 +219,7 @@ example `K-12`, `N95`, `PS5`, `H1N1`, `B-52` and `F-16`.
 Backticks also work when you want to show the raw input, for example when
 teaching notation: `` `6.02x10^23` `` stays as typed.
 
-## 10. Check before you save
+## 11. Check before you save
 
 - In the editor, recognised chemistry is highlighted **amber** and recognised dimensional analysis is highlighted **blue**. If there's no highlight, it won't format.
 - The highlight never changes your text. It only shows what will happen.

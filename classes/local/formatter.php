@@ -191,6 +191,36 @@ final class formatter {
      */
     private const EQUILIBRIUM_CONSTANT_PATTERN = '/(?<![A-Za-z0-9])(p?)K(sp|eq|a|b|c|p|w|f)([1-3]?)(?![A-Za-z0-9])/';
 
+    /**
+     * @var string A kinetics symbol with a subscript, as a whole word:
+     * "Ea" (activation energy) and "t1/2" (half-life).
+     */
+    private const KINETICS_SYMBOL_PATTERN = '/(?<![A-Za-z0-9_{])(?:E(a)(?![A-Za-z0-9_])|t(1\/2)(?![A-Za-z0-9_\/]))/';
+
+    /**
+     * @var string A caret left over after every chemistry rule has run, with
+     * its exponent: a rate-law order ("[A]^2"), a unit power ("M^-1",
+     * "cm^3"), a plain power ("2^6", "(1/2)^3") or a charge on a placeholder
+     * letter ("R^+") or a one-letter exponent ("[A]^m", "3^n"). The caret
+     * means "superscript starts here" everywhere.
+     */
+    private const LEFTOVER_CARET_PATTERN =
+        '/(?<=[^\s^])\^([+\-\x{2212}]?\d+(?:\.\d+)?[+\-\x{2212}]?|[+\-\x{2212}]|[a-z])(?![\w^{]|\.\d)/u';
+
+    /**
+     * @var string An underscore subscript after a closing bracket:
+     * "[A]_0", "[A]_t", "(aq)_x". The subscript is 1-3 digits, 1-3 letters or "1/2".
+     */
+    private const BRACKET_SUBSCRIPT_PATTERN = '/(?<=[\]\)])_(\d{1,3}|[A-Za-z]{1,3}|1\/2)(?![A-Za-z0-9_\/])/';
+
+    /**
+     * @var string An underscore subscript after a one- or two-letter symbol
+     * standing on its own: "k_2", "E_a", "t_1/2", "k_obs". Longer words
+     * ("file_name") are left alone.
+     */
+    private const SYMBOL_SUBSCRIPT_PATTERN =
+        '/(?<![A-Za-z0-9_&;])([A-Za-z]{1,2})_(\d{1,3}|[A-Za-z]{1,3}|1\/2)(?![A-Za-z0-9_\/])/';
+
     /** @var string A bare power of ten with no mantissa, e.g. "10^23", "10^-3". */
     private const SCINOTATION_POWER_PATTERN = '/(?<![\w.])10\s*\^\s*([+-]?\d+(?:\.\d+)?)(?!\w|\.\d)/';
 
@@ -309,7 +339,10 @@ final class formatter {
                 [$span, $offset] = $match;
                 $output .= self::escape_html(substr($prepared, $lastindex, $offset - $lastindex));
                 if (array_key_exists($span, $overrides)) {
-                    $output .= $overrides[$span];
+                    // Overrides win: keep their html away from the leftover-caret pass.
+                    $key = "\x02ovr" . count($scinotation) . "\x02";
+                    $scinotation[$key] = $overrides[$span];
+                    $output .= $key;
                 } else if (
                     preg_match(self::CHARGED_PARTICLE_PATTERN, $span, $particle)
                     && ['e' => '-', 'p' => '+', 'n' => '0'][$particle[2]] === $particle[3]
@@ -334,7 +367,7 @@ final class formatter {
         }
         $output .= self::escape_html(substr($prepared, $lastindex));
 
-        return self::restore_scientific_notation($output, $scinotation);
+        return self::restore_scientific_notation(self::convert_leftover_marks($output), $scinotation);
     }
 
     /**
@@ -408,6 +441,45 @@ final class formatter {
             static fn($match) => ($match[0] === '<=>' || $match[0] === '<->') ? '⇌' : '→',
             $text
         );
+    }
+
+    /**
+     * Turn the carets and underscores that no chemistry rule used into
+     * superscripts and subscripts: "[A]^2", "M^-1 s^-1", "2^6", "R^+",
+     * "[A]_0", "k_2". Runs on the scanned output, so every caret a formula,
+     * ion or power of ten needed is already gone. The output only holds
+     * tags this formatter made (none contain "^" or "_"), so the patterns
+     * never touch markup.
+     *
+     * @param string $html
+     * @return string
+     */
+    private static function convert_leftover_marks(string $html): string {
+        if (!str_contains($html, '^') && !str_contains($html, '_')) {
+            return $html;
+        }
+        // Question-variable placeholders such as "{T_K}" or "{=10^x}" (Formulas
+        // and calculated questions) are left exactly as they are: their inside
+        // is swapped for an inert marker while the patterns run, and nothing
+        // may attach to the brace itself ("10^-{pH}" stays as typed).
+        $placeholders = [];
+        $html = preg_replace_callback('/\{[^{}]*\}/', static function (array $m) use (&$placeholders): string {
+            $placeholders[] = $m[0];
+            return "{\x03" . (count($placeholders) - 1) . "\x03}";
+        }, $html) ?? $html;
+        $html = preg_replace_callback(self::LEFTOVER_CARET_PATTERN, static function (array $m) use ($html): string {
+            $before = substr($html, max(0, $m[0][1] - 12), min(12, $m[0][1]));
+            // A lone particle letter with the wrong charge ("e^+", "n^+") is left
+            // for the author to spot, and so is a version-like number ("2.10^3").
+            if (preg_match('/(?<![A-Za-z])[enp]$|\d\.\d+$/', $before)) {
+                return $m[0][0];
+            }
+            return '<sup>' . $m[1][0] . '</sup>';
+        }, $html, -1, $count, PREG_OFFSET_CAPTURE) ?? $html;
+        $html = preg_replace(self::BRACKET_SUBSCRIPT_PATTERN, '<sub>$1</sub>', $html) ?? $html;
+        $html = preg_replace(self::SYMBOL_SUBSCRIPT_PATTERN, '$1<sub>$2</sub>', $html) ?? $html;
+        $restore = static fn(array $m): string => $placeholders[(int)$m[1]];
+        return preg_replace_callback('/\{\x03(\d+)\x03\}/', $restore, $html) ?? $html;
     }
 
     /**
@@ -497,6 +569,15 @@ final class formatter {
         $result = preg_replace_callback(
             self::EQUILIBRIUM_CONSTANT_PATTERN,
             static fn(array $m): string => $store($m[0], $m[1] . 'K<sub>' . $m[2] . $m[3] . '</sub>'),
+            $text
+        );
+        if ($result !== null) {
+            $text = $result;
+        }
+
+        $result = preg_replace_callback(
+            self::KINETICS_SYMBOL_PATTERN,
+            static fn(array $m): string => $store($m[0], ($m[1] !== '' ? 'E<sub>a' : 't<sub>1/2') . '</sub>'),
             $text
         );
         if ($result !== null) {
