@@ -77,8 +77,9 @@ class text_filter extends \core_filters\text_filter {
         // present there is nothing to do - unless an override is
         // configured, since an override token could be anything. A
         // backtick may mark an author literal whose backticks still need
-        // stripping, whatever it contains.
-        if (empty($overrides) && !preg_match('/[A-Z]|\d[eE][-+]?\d|\^|`|[\d?]\/-?[\d?]+[enp]/', $text)) {
+        // stripping, whatever it contains. An underscore may mark a
+        // subscript ("k_2") and "t1/2" is the half-life symbol.
+        if (empty($overrides) && !preg_match('/[A-Z]|\d[eE][-+]?\d|\^|_|`|[\d?]\/-?[\d?]+[enp]|t1\/2/', $text)) {
             return $text;
         }
 

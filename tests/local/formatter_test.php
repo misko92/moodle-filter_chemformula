@@ -413,7 +413,7 @@ final class formatter_test extends \basic_testcase {
         // A coordination compound still parses as one formula.
         $this->assertSame('K<sub>4</sub>[Fe(CN)<sub>6</sub>]', formatter::format('K4[Fe(CN)6]'));
         // Pieces that aren't formulas stay as typed.
-        $this->assertSame('log([A^-]/[HA])', formatter::format('log([A^-]/[HA])'));
+        $this->assertSame('log([A<sup>-</sup>]/[HA])', formatter::format('log([A^-]/[HA])'));
         $this->assertSame('[HA]', formatter::format('[HA]'));
     }
 
@@ -564,5 +564,22 @@ final class formatter_test extends \basic_testcase {
             '2H<sub>2</sub>O',
             formatter::format('2H2O', ['H2O' => 'OVERRIDDEN'])
         );
+    }
+
+    public function test_kinetics_and_math_notation(): void {
+        // Leftover carets become superscripts once every chemistry rule has run.
+        $this->assertSame('Rate = k[A]<sup>2</sup>[B]', formatter::format('Rate = k[A]^2[B]'));
+        $this->assertSame('M<sup>-1</sup> s<sup>-1</sup>', formatter::format('M^-1 s^-1'));
+        $this->assertSame('R<sup>+</sup> + OH<sup>-</sup> → ROH', formatter::format('R^+ + OH^- -> ROH'));
+        // Ions keep their own handling.
+        $this->assertSame('SO<sub>4</sub><sup>2-</sup>', formatter::format('SO4^2-'));
+        // Kinetics symbols and underscore subscripts.
+        $this->assertSame('E<sub>a</sub>/R', formatter::format('Ea/R'));
+        $this->assertSame('t<sub>1/2</sub> = 0.693/k', formatter::format('t1/2 = 0.693/k'));
+        $this->assertSame('[NO<sub>2</sub>]<sub>0</sub>', formatter::format('[NO2]_0'));
+        $this->assertSame('k<sub>2</sub>', formatter::format('k_2'));
+        // Ordinary words and question-variable placeholders are left alone.
+        $this->assertSame('my_file and Each', formatter::format('my_file and Each'));
+        $this->assertSame('{T_K} K, 10^-{pH}, {Ea_t}', formatter::format('{T_K} K, 10^-{pH}, {Ea_t}'));
     }
 }
