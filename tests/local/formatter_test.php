@@ -440,10 +440,10 @@ final class formatter_test extends \basic_testcase {
         $this->assertSame('10^5.5.3', formatter::format('10^5.5.3'));
         // An "x10" with no mantissa is left alone.
         $this->assertSame('buy 3 get x10 points', formatter::format('buy 3 get x10 points'));
-        // A caret that is not a power of ten.
-        $this->assertSame('a^b and 2^n', formatter::format('a^b and 2^n'));
+        // A caret that is not a power of ten is still a superscript (see test_kinetics_and_math_notation).
+        $this->assertSame('a<sup>b</sup> and 2<sup>n</sup>', formatter::format('a^b and 2^n'));
         $this->assertTrue(formatter::has_changes('6.02E23', formatter::format('6.02E23')));
-        $this->assertFalse(formatter::has_changes('a^b and 2^n', formatter::format('a^b and 2^n')));
+        $this->assertFalse(formatter::has_changes('version 1e2.3 build', formatter::format('version 1e2.3 build')));
     }
 
     public function test_full_equations_with_arrows(): void {

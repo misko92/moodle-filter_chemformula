@@ -135,7 +135,7 @@ formatted.
 | `k[NO2]^2` | k[NO<sub>2</sub>]<sup>2</sup> | Formulas inside brackets still format |
 | `M^-1 s^-1`  `(mol L^-1)^-2 min^-1` | M<sup>-1</sup> s<sup>-1</sup>  (mol L<sup>-1</sup>)<sup>-2</sup> min<sup>-1</sup> | Unit powers |
 | `cm^3`  `m/s^2` | cm<sup>3</sup>  m/s<sup>2</sup> | |
-| `2^6`  `(1/2)^3`  `x^2` | 2<sup>6</sup>  (1/2)<sup>3</sup>  x<sup>2</sup> | Plain powers |
+| `2^6`  `(1/2)^3`  `x^2`  `[A]^m` | 2<sup>6</sup>  (1/2)<sup>3</sup>  x<sup>2</sup>  [A]<sup>m</sup> | Plain powers; a one-letter exponent works too |
 | `R^+`  `X^-`  `[A^-]` | R<sup>+</sup>  X<sup>-</sup>  [A<sup>-</sup>] | Charges on placeholder letters |
 | `Ea`  `Ea/R` | E<sub>a</sub>  E<sub>a</sub>/R | Activation energy: automatic, whole word |
 | `t1/2` | t<sub>1/2</sub> | Half-life: automatic |

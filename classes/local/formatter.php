@@ -201,10 +201,11 @@ final class formatter {
      * @var string A caret left over after every chemistry rule has run, with
      * its exponent: a rate-law order ("[A]^2"), a unit power ("M^-1",
      * "cm^3"), a plain power ("2^6", "(1/2)^3") or a charge on a placeholder
-     * letter ("R^+"). The caret means "superscript starts here" everywhere.
+     * letter ("R^+") or a one-letter exponent ("[A]^m", "3^n"). The caret
+     * means "superscript starts here" everywhere.
      */
     private const LEFTOVER_CARET_PATTERN =
-        '/(?<=[^\s^])\^([+\-\x{2212}]?\d+(?:\.\d+)?[+\-\x{2212}]?|[+\-\x{2212}])(?![\w^{]|\.\d)/u';
+        '/(?<=[^\s^])\^([+\-\x{2212}]?\d+(?:\.\d+)?[+\-\x{2212}]?|[+\-\x{2212}]|[a-z])(?![\w^{]|\.\d)/u';
 
     /**
      * @var string An underscore subscript after a closing bracket:
