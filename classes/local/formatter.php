@@ -471,7 +471,9 @@ final class formatter {
             $before = substr($html, max(0, $m[0][1] - 12), min(12, $m[0][1]));
             // A lone particle letter with the wrong charge ("e^+", "n^+") is left
             // for the author to spot, and so is a version-like number ("2.10^3").
-            if (preg_match('/(?<![A-Za-z])[enp]$|\d\.\d+$/', $before)) {
+            // "2p^6" is a filled sublevel in an electron configuration, not a proton.
+            $issublevel = preg_match('/(?<![A-Za-z0-9.])[2-7]p$/', $before) && preg_match('/^[1-6]$/', $m[1][0]);
+            if (!$issublevel && preg_match('/(?<![A-Za-z])[enp]$|\d\.\d+$/', $before)) {
                 return $m[0][0];
             }
             return '<sup>' . $m[1][0] . '</sup>';
