@@ -14,6 +14,7 @@
     line-height: 1;
     vertical-align: middle;
     margin-right: 0.05em;
+    text-indent: 0; /* Not the hanging indent of an answer choice. */
 }
 
 .filter-chemformula-nuclide sup,

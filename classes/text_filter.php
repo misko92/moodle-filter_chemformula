@@ -79,7 +79,7 @@ class text_filter extends \core_filters\text_filter {
         // backtick may mark an author literal whose backticks still need
         // stripping, whatever it contains. An underscore may mark a
         // subscript ("k_2") and "t1/2" is the half-life symbol.
-        if (empty($overrides) && !preg_match('/[A-Z]|\d[eE][-+]?\d|\^|_|`|[\d?]\/-?[\d?]+[enp]|t1\/2/', $text)) {
+        if (empty($overrides) && !preg_match('/[A-Z]|\d[eE][-+]?\d|\^|_|`|[\d?]\/[-+]?[\d?]+[enp]|t1\/2/', $text)) {
             return $text;
         }
 

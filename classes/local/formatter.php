@@ -351,7 +351,7 @@ final class formatter {
                     $output .= $particle[1] . $particle[2] . '<sup>' . $particle[3] . '</sup>' . $particle[4];
                 } else if (
                     preg_match('/[A-Z]/', $span)
-                    || preg_match('/^[(\[]*(?:\d+|\?)\/(?:-?\d+|\?)[enp][)\]]*\?*$/', $span)
+                    || preg_match('/^[(\[]*(?:\d+|\?)\/(?:[-+]?\d+|\?)[enp][)\]]*\?*$/', $span)
                 ) {
                     // The uppercase check alone would miss subatomic-particle
                     // nuclear symbols (e.g. "0/-1e"), whose symbol is a bare
@@ -779,7 +779,7 @@ final class formatter {
      * @return ?string the formatted HTML, or null if not this notation.
      */
     private static function try_format_nuclear_symbol(string $span): ?string {
-        if (preg_match('/^(\d+|\?)\/(-?\d+|\?)([A-Z][a-z]?|[enp])$/', $span, $match)) {
+        if (preg_match('/^(\d+|\?)\/([-+]?\d+|\?)([A-Z][a-z]?|[enp])$/', $span, $match)) {
             $issymbol = $match[3] === self::UNKNOWN_ELEMENT_PLACEHOLDER
                 || in_array($match[3], self::ELEMENTS_1, true)
                 || in_array($match[3], self::ELEMENTS_2, true)
@@ -947,7 +947,7 @@ final class formatter {
         $bareforisotopecheck = str_replace('^', '', $rawspan);
         $isnumberfirstisotope = (bool) preg_match('/^(?:\d+|\?)-[A-Z][a-z]?$/', $bareforisotopecheck);
         $iselementfirstisotope = (bool) preg_match('/^[A-Z][a-z]?-(?:\d+|\?)$/', $bareforisotopecheck);
-        $isnuclearsymbol = (bool) preg_match('/^(?:\d+|\?)\/(?:-?\d+|\?)(?:[A-Z][a-z]?|[enp])$/', $bareforisotopecheck);
+        $isnuclearsymbol = (bool) preg_match('/^(?:\d+|\?)\/(?:[-+]?\d+|\?)(?:[A-Z][a-z]?|[enp])$/', $bareforisotopecheck);
         $isrecognisedplaceholdershape = $isnumberfirstisotope || $iselementfirstisotope || $isnuclearsymbol;
 
         // A "?" is only meaningful as the unknown-number placeholder inside
