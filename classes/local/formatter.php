@@ -109,6 +109,16 @@ final class formatter {
     private const PARTICLE_SYMBOLS = ['e', 'n', 'p'];
 
     /**
+     * @var string Full nuclear symbol notation, caret already stripped: mass
+     * number (or "?"), "/", atomic number (or "?", may be signed), then an
+     * element symbol with an optional charge ("238/92U", "37/17Cl-",
+     * "56/26Fe3+") or a bare particle symbol with no charge ("0/-1e").
+     * Groups: 1 mass, 2 atomic number, 3 element, 4 charge, 5 particle.
+     */
+    private const NUCLEAR_SYMBOL_PATTERN =
+        '/^(\d+|\?)\/([-+]?\d+|\?)(?:([A-Z][a-z]?)(\d+[+\-]|[+\-]\d*)?|([enp]))$/';
+
+    /**
      * @var string A subatomic particle written with its charge, as in a
      * half-reaction or an atom-structure question: "e^-" (electron),
      * "p^+" (proton), "n^0" (neutron). The caret is required, so ordinary
@@ -773,24 +783,40 @@ final class formatter {
      * the element symbol. Also covers subatomic particles, whose atomic
      * number may be negative (e.g. "0/-1e", the beta particle) and whose
      * symbol is a bare lowercase letter (see {@see self::PARTICLE_SYMBOLS}).
+     * An element (not a particle) may carry a charge after the symbol, e.g.
+     * "37/17Cl-" or "56/26Fe3+" (the caret has already been stripped from
+     * "37/17Cl^-"); it is rendered as a superscript, as on a plain ion.
      * The whole candidate span must match exactly.
      *
      * @param string $span
      * @return ?string the formatted HTML, or null if not this notation.
      */
     private static function try_format_nuclear_symbol(string $span): ?string {
-        if (preg_match('/^(\d+|\?)\/([-+]?\d+|\?)([A-Z][a-z]?|[enp])$/', $span, $match)) {
-            $issymbol = $match[3] === self::UNKNOWN_ELEMENT_PLACEHOLDER
-                || in_array($match[3], self::ELEMENTS_1, true)
-                || in_array($match[3], self::ELEMENTS_2, true)
-                || in_array($match[3], self::PARTICLE_SYMBOLS, true);
+        if (preg_match(self::NUCLEAR_SYMBOL_PATTERN, $span, $match)) {
+            $symbol = ($match[3] ?? '') !== '' ? $match[3] : $match[5];
+            $charge = $match[4] ?? '';
+            if ($charge !== '' && ctype_digit($match[1]) && ctype_digit($match[2]) && (int) $match[1] < (int) $match[2]) {
+                // No real nuclide has fewer nucleons than protons, so this is
+                // a fraction before an ion, e.g. "1/2H+", not a charged nuclide.
+                return null;
+            }
+            $issymbol = $symbol === self::UNKNOWN_ELEMENT_PLACEHOLDER
+                || in_array($symbol, self::ELEMENTS_1, true)
+                || in_array($symbol, self::ELEMENTS_2, true)
+                || in_array($symbol, self::PARTICLE_SYMBOLS, true);
             if ($issymbol) {
+                // A sign-first charge ("+2") is shown magnitude-first ("2+"),
+                // as on any other ion.
+                if (preg_match('/^([+\-])(\d+)$/', $charge, $signfirst)) {
+                    $charge = $signfirst[2] . $signfirst[1];
+                }
                 // The mass number and atomic number are wrapped together so
                 // filter_chemformula's styles.css can stack them vertically
                 // (one above the other) rather than the sequential
                 // left-to-right placement plain <sup>/<sub> would give.
                 return '<span class="filter-chemformula-nuclide"><sup>' . $match[1] . '</sup>' .
-                    '<sub>' . $match[2] . '</sub></span>' . $match[3];
+                    '<sub>' . $match[2] . '</sub></span>' . $symbol .
+                    ($charge !== '' ? '<sup>' . $charge . '</sup>' : '');
             }
         }
         return null;
@@ -947,7 +973,7 @@ final class formatter {
         $bareforisotopecheck = str_replace('^', '', $rawspan);
         $isnumberfirstisotope = (bool) preg_match('/^(?:\d+|\?)-[A-Z][a-z]?$/', $bareforisotopecheck);
         $iselementfirstisotope = (bool) preg_match('/^[A-Z][a-z]?-(?:\d+|\?)$/', $bareforisotopecheck);
-        $isnuclearsymbol = (bool) preg_match('/^(?:\d+|\?)\/(?:[-+]?\d+|\?)(?:[A-Z][a-z]?|[enp])$/', $bareforisotopecheck);
+        $isnuclearsymbol = (bool) preg_match(self::NUCLEAR_SYMBOL_PATTERN, $bareforisotopecheck);
         $isrecognisedplaceholdershape = $isnumberfirstisotope || $iselementfirstisotope || $isnuclearsymbol;
 
         // A "?" is only meaningful as the unknown-number placeholder inside
