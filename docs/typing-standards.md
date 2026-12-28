@@ -67,6 +67,7 @@ all new content.
 | `C-14` | <sup>14</sup>C | `carbon-14` written as a word stays as typed. |
 | `238/92U` | <sup>238</sup><sub>92</sub>U | Mass / atomic number, then the symbol. No spaces. |
 | `14/6C` | <sup>14</sup><sub>6</sub>C | |
+| `37/17Cl^-`  `56/26Fe^3+` | <sup>37</sup><sub>17</sub>Cl<sup>-</sup>  <sup>56</sup><sub>26</sub>Fe<sup>3+</sup> | A charge goes after the symbol, as on any ion. `37/17Cl-` and `56/26Fe3+` work too. |
 | `0/-1e` | <sup>0</sup><sub>-1</sub>e | Beta particle / electron in a nuclear equation. |
 | `0/1e` | <sup>0</sup><sub>1</sub>e | Positron |
 | `1/0n`  `1/1p` | <sup>1</sup><sub>0</sub>n  <sup>1</sup><sub>1</sub>p | Neutron, proton. Particle letters are lowercase. |

@@ -218,6 +218,67 @@ final class formatter_test extends \basic_testcase {
         $this->assertSame('and/or', formatter::format('and/or'));
     }
 
+    /**
+     * Nuclear symbols followed by a charge, with or without a caret.
+     *
+     * @return array
+     */
+    public static function charged_nuclear_symbol_provider(): array {
+        $cl = '<span class="filter-chemformula-nuclide"><sup>37</sup><sub>17</sub></span>Cl';
+        $fe = '<span class="filter-chemformula-nuclide"><sup>56</sup><sub>26</sub></span>Fe';
+        $s = '<span class="filter-chemformula-nuclide"><sup>32</sup><sub>16</sub></span>S';
+        $open = '<span class="filter-chemformula-nuclide">';
+        return [
+            'single minus' => ['37/17Cl-', $cl . '<sup>-</sup>'],
+            'single minus, caret' => ['37/17Cl^-', $cl . '<sup>-</sup>'],
+            'digit charge' => ['56/26Fe3+', $fe . '<sup>3+</sup>'],
+            'digit charge, caret' => ['56/26Fe^3+', $fe . '<sup>3+</sup>'],
+            'sign-first charge' => ['56/26Fe+3', $fe . '<sup>3+</sup>'],
+            'two minus' => ['32/16S2-', $s . '<sup>2-</sup>'],
+            'two minus, caret' => ['32/16S^2-', $s . '<sup>2-</sup>'],
+            'unknown mass' => ['?/17Cl-', $open . '<sup>?</sup><sub>17</sub></span>Cl<sup>-</sup>'],
+            'unknown atomic number' => ['37/?Cl^-', $open . '<sup>37</sup><sub>?</sub></span>Cl<sup>-</sup>'],
+            'unknown element' => ['?/?X3+', $open . '<sup>?</sup><sub>?</sub></span>X<sup>3+</sup>'],
+            'in brackets' => ['(37/17Cl-)', '(' . $cl . '<sup>-</sup>)'],
+            'question mark' => ['37/17Cl-?', $cl . '<sup>-</sup>?'],
+            'in a sentence' => ['For example, 37/17Cl- is a chlorine particle; 56/26Fe3+ too.',
+                'For example, ' . $cl . '<sup>-</sup> is a chlorine particle; ' . $fe . '<sup>3+</sup> too.'],
+        ];
+    }
+
+    /**
+     * A nuclear symbol with a charge renders as the stacked nuclide plus a superscript charge.
+     *
+     * @param string $text
+     * @param string $expected
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('charged_nuclear_symbol_provider')]
+    public function test_charged_nuclear_symbols(string $text, string $expected): void {
+        $this->assertSame($expected, formatter::format($text));
+    }
+
+    public function test_charged_nuclear_symbol_neighbours_are_unchanged(): void {
+        // Particle symbols, fractions, hyphen isotopes and slash pairs.
+        $this->assertSame('<span class="filter-chemformula-nuclide"><sup>0</sup><sub>-1</sub></span>e', formatter::format('0/-1e'));
+        $this->assertSame('<span class="filter-chemformula-nuclide"><sup>0</sup><sub>+1</sub></span>e', formatter::format('0/+1e'));
+        $this->assertSame('<span class="filter-chemformula-nuclide"><sup>1</sup><sub>0</sub></span>n', formatter::format('1/0n'));
+        $this->assertSame('<span class="filter-chemformula-nuclide"><sup>4</sup><sub>2</sub></span>He', formatter::format('4/2He'));
+        $this->assertSame(
+            '<span class="filter-chemformula-nuclide"><sup>238</sup><sub>92</sub></span>U',
+            formatter::format('238/92U')
+        );
+        // A particle never takes a charge in this notation.
+        $this->assertSame('0/-1e-', formatter::format('0/-1e-'));
+        $this->assertSame('1/2 and 3/4 cup', formatter::format('1/2 and 3/4 cup'));
+        $this->assertSame('t<sub>1/2</sub>', formatter::format('t1/2'));
+        $this->assertSame('<sup>238</sup>U <sup>238</sup>U <sup>37</sup>Cl', formatter::format('U-238 238-U Cl-37'));
+        $this->assertSame('HOCl/OCl<sup>-</sup>', formatter::format('HOCl/OCl^-'));
+        $this->assertSame('NH<sub>4</sub><sup>+</sup>/NH<sub>3</sub>', formatter::format('NH4+/NH3'));
+        // Fewer nucleons than protons: a fraction before an ion, not a nuclide.
+        $this->assertSame('1/2H<sup>+</sup>', formatter::format('1/2H+'));
+        $this->assertSame('3/4Cl<sup>-</sup>', formatter::format('3/4Cl-'));
+    }
+
     public function test_charged_particles(): void {
         $this->assertSame('Cu<sup>2+</sup> + 2 e<sup>-</sup> → Cu', formatter::format('Cu^2+ + 2 e^- → Cu'));
         $this->assertSame('p<sup>+</sup>, n<sup>0</sup>', formatter::format('p^+, n^0'));
